@@ -664,7 +664,12 @@ export default function SignboardCanvas({
       height={cssH * dpr}
       style={
         fill
-          ? { maxWidth: '100vw', maxHeight: '100vh', width: 'auto', height: 'auto', display: 'block' }
+          ? {
+              width: `min(90vw, calc(90vh * ${cssW / cssH}))`,
+              height: 'auto',
+              display: 'block',
+              imageRendering: 'pixelated',
+            }
           : { width: cssW, height: cssH, display: 'block' }
       }
       className="rounded-xl"
