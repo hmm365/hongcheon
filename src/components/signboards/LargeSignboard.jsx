@@ -1,11 +1,47 @@
-import { useState } from 'react';
 import SignboardCanvas from './SignboardCanvas';
 import { MODE_OPTIONS, formatResolution, getSizeConfig } from './config';
 
-export default function LargeSignboard({ modeKey }) {
+/** large-1 경로형에서 선택 가능한 디자인 시안 */
+const ROUTE_DESIGNS = [
+  { key: 'route-1', label: '시안1' },
+  { key: 'route-2', label: '시안2' },
+];
+
+/** 맵형 디자인 시안 */
+const MAP_DESIGNS = [
+  { key: 'map-1', label: '시안1' },
+  { key: 'map-2', label: '시안2' },
+];
+
+export default function LargeSignboard({
+  modeKey,
+  expand = false,
+  variantKey,
+  onVariantChange,
+  routeDesign,
+  onRouteDesignChange,
+  mapDesign,
+  onMapDesignChange,
+}) {
   const sizeConfig = getSizeConfig('large');
-  const [selectedVariantKey, setSelectedVariantKey] = useState(sizeConfig.variants[0].key);
-  const variant = sizeConfig.variants.find((v) => v.key === selectedVariantKey) ?? sizeConfig.variants[0];
+  const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
+
+  const showRouteDesigns = modeKey === 'route' && (variantKey === 'large-1' || variantKey === 'large-2');
+  const showMapDesigns = modeKey === 'map';
+
+  if (expand) {
+    return (
+      <SignboardCanvas
+        resolution={variant.resolution}
+        orientation={variant.orientation}
+        modeKey={modeKey}
+        variantKey={variant.key}
+        routeDesign={routeDesign}
+        mapDesign={mapDesign}
+        fill
+      />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -22,10 +58,10 @@ export default function LargeSignboard({ modeKey }) {
           <button
             key={v.key}
             type="button"
-            onClick={() => setSelectedVariantKey(v.key)}
+            onClick={() => onVariantChange(v.key)}
             className={[
               'rounded-full px-4 py-1.5 text-sm font-semibold transition',
-              selectedVariantKey === v.key
+              variantKey === v.key
                 ? 'bg-slate-800 text-white'
                 : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
             ].join(' ')}
@@ -34,11 +70,51 @@ export default function LargeSignboard({ modeKey }) {
           </button>
         ))}
       </div>
+      {showMapDesigns && (
+        <div className="flex flex-wrap gap-2">
+          {MAP_DESIGNS.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => onMapDesignChange(d.key)}
+              className={[
+                'rounded-full px-4 py-1.5 text-sm font-semibold transition',
+                mapDesign === d.key
+                  ? 'bg-orange-500 text-white'
+                  : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
+              ].join(' ')}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {showRouteDesigns && (
+        <div className="flex flex-wrap gap-2">
+          {ROUTE_DESIGNS.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => onRouteDesignChange(d.key)}
+              className={[
+                'rounded-full px-4 py-1.5 text-sm font-semibold transition',
+                routeDesign === d.key
+                  ? 'bg-orange-500 text-white'
+                  : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
+              ].join(' ')}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
       <SignboardCanvas
         resolution={variant.resolution}
         orientation={variant.orientation}
         modeKey={modeKey}
         variantKey={variant.key}
+        routeDesign={routeDesign}
+        mapDesign={mapDesign}
       />
     </div>
   );

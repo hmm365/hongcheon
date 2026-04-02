@@ -1,11 +1,21 @@
-import { useState } from 'react';
 import SignboardCanvas from './SignboardCanvas';
 import { MODE_OPTIONS, formatResolution, getSizeConfig } from './config';
 
-export default function MediumSignboard({ modeKey }) {
+export default function MediumSignboard({ modeKey, expand = false, variantKey, onVariantChange }) {
   const sizeConfig = getSizeConfig('medium');
-  const [selectedVariantKey, setSelectedVariantKey] = useState(sizeConfig.variants[0].key);
-  const variant = sizeConfig.variants.find((v) => v.key === selectedVariantKey) ?? sizeConfig.variants[0];
+  const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
+
+  if (expand) {
+    return (
+      <SignboardCanvas
+        resolution={variant.resolution}
+        orientation={variant.orientation}
+        modeKey={modeKey}
+        variantKey={variant.key}
+        fill
+      />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -22,10 +32,10 @@ export default function MediumSignboard({ modeKey }) {
           <button
             key={v.key}
             type="button"
-            onClick={() => setSelectedVariantKey(v.key)}
+            onClick={() => onVariantChange(v.key)}
             className={[
               'rounded-full px-4 py-1.5 text-sm font-semibold transition',
-              selectedVariantKey === v.key
+              variantKey === v.key
                 ? 'bg-slate-800 text-white'
                 : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
             ].join(' ')}
