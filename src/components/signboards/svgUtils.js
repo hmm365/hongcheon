@@ -45,10 +45,13 @@ export function svgToImage(svgText, replacements = []) {
     // 모든 from 패턴을 하나의 정규식으로 동시에 매칭·교체
     // 순차 교체 시 이전 결과가 다음 from과 충돌하는 cascading 버그를 방지합니다.
     const fromToMap = new Map(replacements.map(({ from, to }) => [from.toLowerCase(), to]));
-    const combined = new RegExp(`fill="(${replacements.map(({ from }) => escapeRegex(from)).join('|')})"`, 'gi');
-    modified = svgText.replace(combined, (_, color) => {
+    const combined = new RegExp(
+      `(fill|stroke)="(${replacements.map(({ from }) => escapeRegex(from)).join('|')})"`,
+      'gi',
+    );
+    modified = svgText.replace(combined, (_, attr, color) => {
       const next = fromToMap.get(color.toLowerCase());
-      return next ? `fill="${next}"` : `fill="${color}"`;
+      return next ? `${attr}="${next}"` : `${attr}="${color}"`;
     });
   }
 

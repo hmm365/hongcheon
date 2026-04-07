@@ -39,8 +39,14 @@ function App() {
     };
   }, [isPreviewExpanded]);
 
+  const modeProps = {
+    selectedMode: activeMode,
+    onModeChange: setSelectedMode,
+    selectedSize,
+  };
+
   const preview = useMemo(() => {
-    const props = { modeKey: activeMode, expand: isPreviewExpanded };
+    const props = { modeKey: activeMode, expand: isPreviewExpanded, ...modeProps };
     if (selectedSize === 'large') {
       return (
         <LargeSignboard
@@ -70,6 +76,8 @@ function App() {
         {...props}
         variantKey={mediumVariantKey}
         onVariantChange={setMediumVariantKey}
+        mapDesign={mapDesign}
+        onMapDesignChange={setMapDesign}
       />
     );
   }, [
@@ -82,6 +90,7 @@ function App() {
     mapDesign,
     smallDesign,
     smallVariantKey,
+    selectedMode,
   ]);
 
   return (
@@ -107,54 +116,29 @@ function App() {
       {/* ── 메인 페이지 ───────────────────────────────────────── */}
       <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(255,145,0,0.18),transparent_28%),linear-gradient(180deg,#f6f1e7_0%,#ece3d4_100%)] px-4 py-8 text-slate-900">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 rounded-3xl border border-white/40 bg-white/45 p-5 shadow-[0_24px_80px_rgba(36,28,20,0.12)] backdrop-blur-xl md:p-8">
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
-              {SIZE_OPTIONS.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSize(item.key);
-                    setSelectedMode(getActiveMode(item.key, selectedMode));
-                  }}
-                  className={[
-                    'rounded-full px-5 py-2.5 text-sm font-semibold transition',
-                    selectedSize === item.key
-                      ? 'bg-slate-950 text-white shadow-[0_10px_30px_rgba(15,23,42,0.25)]'
-                      : 'bg-white/80 text-slate-700 ring-1 ring-slate-300/80 hover:bg-white',
-                  ].join(' ')}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              {MODE_OPTIONS.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  disabled={!isModeSupported(selectedSize, item.key)}
-                  onClick={() => {
-                    if (isModeSupported(selectedSize, item.key)) {
-                      setSelectedMode(item.key);
-                    }
-                  }}
-                  className={[
-                    'rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40',
-                    activeMode === item.key
-                      ? 'bg-orange-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.3)]'
-                      : 'bg-white/80 text-slate-700 ring-1 ring-slate-300/80 hover:bg-white',
-                  ].join(' ')}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-3">
+            {SIZE_OPTIONS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setSelectedSize(item.key);
+                  setSelectedMode(getActiveMode(item.key, selectedMode));
+                }}
+                className={[
+                  'rounded-full px-5 py-2.5 text-sm font-semibold transition',
+                  selectedSize === item.key
+                    ? 'bg-slate-950 text-white shadow-[0_10px_30px_rgba(15,23,42,0.25)]'
+                    : 'bg-white/80 text-slate-700 ring-1 ring-slate-300/80 hover:bg-white',
+                ].join(' ')}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
           <div
-            className="flex flex-col items-center gap-4 rounded-3xl border border-slate-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(248,244,237,0.94))] p-4 md:p-8"
+            className="flex flex-col items-center gap-5 rounded-3xl border border-slate-200/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.72),rgba(248,244,237,0.94))] p-4 md:p-8"
             style={{ minHeight: 420 }}
           >
             <div

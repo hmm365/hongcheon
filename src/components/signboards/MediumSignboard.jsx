@@ -1,9 +1,27 @@
 import SignboardCanvas from './SignboardCanvas';
-import { MODE_OPTIONS, formatResolution, getSizeConfig } from './config';
+import { MODE_OPTIONS, formatResolution, getSizeConfig, isModeSupported } from './config';
 
-export default function MediumSignboard({ modeKey, expand = false, variantKey, onVariantChange }) {
+/** 맵형 디자인 시안 */
+const MAP_DESIGNS = [
+  { key: 'map-1', label: '시안1' },
+  { key: 'map-2', label: '시안2' },
+];
+
+export default function MediumSignboard({
+  modeKey,
+  expand = false,
+  variantKey,
+  onVariantChange,
+  mapDesign,
+  onMapDesignChange,
+  selectedMode,
+  onModeChange,
+  selectedSize,
+}) {
   const sizeConfig = getSizeConfig('medium');
   const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
+
+  const showMapDesigns = modeKey === 'map' && (variantKey === 'medium-1' || variantKey === 'medium-3');
 
   if (expand) {
     return (
@@ -12,6 +30,7 @@ export default function MediumSignboard({ modeKey, expand = false, variantKey, o
         orientation={variant.orientation}
         modeKey={modeKey}
         variantKey={variant.key}
+        mapDesign={mapDesign}
         fill
       />
     );
@@ -26,6 +45,28 @@ export default function MediumSignboard({ modeKey, expand = false, variantKey, o
         <span className="rounded-full bg-white/85 px-4 py-1.5 text-sm font-medium text-slate-600 ring-1 ring-slate-300/70">
           {variant.label} 디스플레이 {formatResolution(variant.resolution)}
         </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {MODE_OPTIONS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={!isModeSupported(selectedSize, item.key)}
+            onClick={() => {
+              if (isModeSupported(selectedSize, item.key)) {
+                onModeChange(item.key);
+              }
+            }}
+            className={[
+              'rounded-full px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40',
+              selectedMode === item.key
+                ? 'bg-orange-500 text-white'
+                : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
+            ].join(' ')}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
       <div className="flex flex-wrap gap-2">
         {sizeConfig.variants.map((v) => (
@@ -44,11 +85,31 @@ export default function MediumSignboard({ modeKey, expand = false, variantKey, o
           </button>
         ))}
       </div>
+      {showMapDesigns && (
+        <div className="flex flex-wrap gap-2">
+          {MAP_DESIGNS.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => onMapDesignChange(d.key)}
+              className={[
+                'rounded-full px-4 py-1.5 text-sm font-semibold transition',
+                mapDesign === d.key
+                  ? 'bg-orange-500 text-white'
+                  : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
+              ].join(' ')}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      )}
       <SignboardCanvas
         resolution={variant.resolution}
         orientation={variant.orientation}
         modeKey={modeKey}
         variantKey={variant.key}
+        mapDesign={mapDesign}
       />
     </div>
   );

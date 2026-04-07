@@ -24,8 +24,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import mapOneSvg from '../../assets/signboard/larage_map_one.svg?raw';
 import mapOne1Svg from '../../assets/signboard/larage_map_one_1.svg?raw';
+import mapOne3Svg from '../../assets/signboard/larage_map_one_3.svg?raw';
+import mapOne4Svg from '../../assets/signboard/larage_map_one_4.svg?raw';
 import mediumMap1LotSvg from '../../assets/signboard/medium-map-1-2.svg?raw';
 import mediumMap1StreetSvg from '../../assets/signboard/medium-map-1-1.svg?raw';
+import mediumMap3Svg from '../../assets/signboard/medium-map-3-1.svg?raw';
+import mediumMap4Svg from '../../assets/signboard/medium-map-4-1.svg?raw';
+import mediumMap6Svg from '../../assets/signboard/medium-map-6-1.svg?raw';
 import mediumPath1Svg from '../../assets/signboard/medium-path-1-1.svg?raw';
 import mediumMap2LotSvg from '../../assets/signboard/medium-map-2-2.svg?raw';
 import mediumMap2StreetSvg from '../../assets/signboard/medium-map-2-1.svg?raw';
@@ -44,7 +49,9 @@ import pathTwoSide1Svg from '../../assets/signboard/larage_path_two_side_1.svg?r
 import goSvg from '../../assets/signboard/go.svg?raw';
 import leftSvg from '../../assets/signboard/left.svg?raw';
 import rightSvg from '../../assets/signboard/right.svg?raw';
+import smallMap1Svg from '../../assets/signboard/small_map_1.svg?raw';
 import smallMapTwo1Svg from '../../assets/signboard/small_map_two_1.svg?raw';
+import smallPath2Svg from '../../assets/signboard/small_path_2.svg?raw';
 import smallMapTwo2Svg from '../../assets/signboard/small_map_two_2.svg?raw';
 import smallMapVerticalOneSvg from '../../assets/signboard/small_map_vertical_one.svg?raw';
 import { drawLargeMap, drawLargeMapV2 } from './renderers/largeMap';
@@ -97,6 +104,42 @@ const MEDIUM_MAP_FRAME_COUNT = 4;
 
 /** 중형 맵형 프레임 전환 간격 (ms) */
 const MEDIUM_MAP_FRAME_MS = 3000;
+
+/** 중형 맵형 시안2: variant → { svg, roadColors, pColors } */
+const MEDIUM_MAP_V2_CONFIG = {
+  'medium-1': {
+    svg: mediumMap3Svg,
+    roadColors: ['#008F4C', '#FDB813', '#D7141C'],
+    pColors: ['#BB0001', '#BB0002', '#BB0003', '#BB0004'],
+  },
+  'medium-3': {
+    svg: mediumMap4Svg,
+    roadColors: ['#008F4C', '#FDB813', '#D7141C'],
+    pColors: ['#CC0001', '#CC0002', '#CC0003', '#CC0004'],
+    arrowColor: '#CC0005', // 마지기로 화살표 → 주황 고정
+  },
+};
+
+/** 중형 맵형 시안2 상태 순환 순서 */
+const MEDIUM_MAP_V2_STATUSES = ['available', 'crowded', 'full'];
+
+/** 중형 맵형 시안2 프레임 전환 간격 (ms) */
+const MEDIUM_MAP_V2_FRAME_MS = 2000;
+
+/** 중형3 맵형 시안2 (medium-map-6-1.svg) 텍스트 오버레이 설정 */
+const MEDIUM_MAP_V6_P_COLORS = ['#FF0001', '#FF0002', '#FF0003', '#FF0004'];
+const MEDIUM_MAP_V6_TEXT_COLORS = ['#FF0005', '#FF0006', '#FF0007', '#FF0008'];
+const MEDIUM_MAP_V6_ARROW_COLOR = '#FF0009'; // 꽃뫼로 화살표 → 주황 고정
+const MEDIUM_MAP_V6_ROAD_COLORS = ['#008F4C', '#FDB813', '#D7141C'];
+const MEDIUM_MAP_V6_SVG_WIDTH = 1853;
+const MEDIUM_MAP_V6_SVG_HEIGHT = 1156;
+const MEDIUM_MAP_V6_TEXT_OVERLAYS = [
+  { x: 1140, y: 483, fontSize: 60 }, // P2 전통시장 공영
+  { x: 1557, y: 450, fontSize: 60 }, // P1 신장대리 공영
+  { x: 844, y: 969, fontSize: 60 }, // P4 희망리 제2 공영
+  { x: 1706, y: 740, fontSize: 60 }, // P3 강변주차장
+];
+const MEDIUM_MAP_V6_STATUS_LABELS = { available: '여유', crowded: '혼잡', full: '만차' };
 
 /** 중형 경로형 variantKey → SVG */
 const MEDIUM_PATH_SVGS = {
@@ -238,6 +281,67 @@ const SMALL_MAP_THREE_FRAMES = [smallMapTwo1Svg, smallMapTwo2Svg];
 /** 맵형 시안2 전체 프레임 수 */
 const MAP_V2_FRAME_COUNT = 5;
 
+/** 맵형 시안3: 대형-1 전용 SVG */
+const LARGE_MAP_V3_SVG = mapOne3Svg;
+
+/** 맵형 시안3 상태 순환 순서 */
+const MAP_V3_STATUSES = ['available', 'crowded', 'full'];
+
+/** 맵형 시안3 프레임 전환 간격 (ms) */
+const MAP_V3_FRAME_MS = 2000;
+
+/** 맵형 시안3 SVG 내 P 마커 원본 색상 */
+const MAP_V3_ORIGINAL_COLORS = ['#008F4C', '#FDB813', '#D7141C'];
+
+/** 맵형 시안3 SVG 내 P 마커 고유 플레이스홀더 색상 (circle stroke + path fill) */
+const MAP_V3_P_MARKER_COLORS = ['#AA0001', '#AA0002', '#AA0003', '#AA0004'];
+
+/** 맵형 시안3 SVG 내 홍천로 화살표 플레이스홀더 → 주황 고정 */
+const MAP_V3_ARROW_COLOR = '#AA0005';
+
+/** 맵형 시안4: 대형-1 전용 SVG */
+const LARGE_MAP_V4_SVG = mapOne4Svg;
+
+/** 맵형 시안4 상태 순환 순서 */
+const MAP_V4_STATUSES = ['available', 'crowded', 'full'];
+
+/** 맵형 시안4 프레임 전환 간격 (ms) */
+const MAP_V4_FRAME_MS = 2000;
+
+/** 맵형 시안4 SVG 내 원본 색상 (도로·화살표 3색) */
+const MAP_V4_ORIGINAL_COLORS = ['#008F4C', '#FDB813', '#D7141C'];
+
+/** 맵형 시안4 SVG 내 P 마커 고유 플레이스홀더 색상 (circle stroke + path fill) */
+const MAP_V4_P_MARKER_COLORS = ['#DD0001', '#DD0002', '#DD0003', '#DD0004'];
+
+/** 맵형 시안4 SVG 내 홍천로 화살표 플레이스홀더 → 주황 고정 */
+const MAP_V4_ARROW_COLOR = '#DD0005';
+// 텍스트 플레이스홀더 (SVG 텍스트 경로 → 검정으로 숨김 후 캔버스 오버레이)
+const MAP_V4_TEXT_PLACEHOLDER_COLORS = [
+  '#EE0001',
+  '#EE0002',
+  '#EE0003',
+  '#EE0004',
+  '#EE0005',
+  '#EE0006',
+  '#EE0007',
+  '#EE0008',
+  '#EE0009', // 흰색 상태 텍스트 (신장대리, 전통대리, 희망리)
+];
+const MAP_V4_TEXT_OVERLAYS = [
+  { x: 1361, y: 1046, colorIdx: 1, fontSize: 55, fixedLabel: '5길' }, // 도로 상태 (하단)
+  { x: 1343, y: 638, colorIdx: 1, fontSize: 55, fixedLabel: '7길' }, // 도로 상태 (상단)
+  { x: 2391, y: 820, colorIdx: -1, fontSize: 100, capacity: 15 }, // 강변주차장
+  { x: 1946, y: 244, colorIdx: -2, fontSize: 100, capacity: 10 }, // 신장대리 공영
+  { x: 825, y: 443, colorIdx: -3, fontSize: 100, capacity: 60 }, // 전통대리 공영
+  { x: 373, y: 1415, colorIdx: -4, fontSize: 100, capacity: 7 }, // 희망리 제2 공영
+];
+const MAP_V4_STATUS_LABELS = { available: '여유', crowded: '혼잡', full: '만차' };
+// 상태별 면수 비율 (capacity 대비)
+const MAP_V4_STATUS_RATIO = { available: [0.5, 0.9], crowded: [0.15, 0.49], full: [0, 0.05] };
+const MAP_V4_SVG_WIDTH = 2649;
+const MAP_V4_SVG_HEIGHT = 1670;
+
 /* ─── 컴포넌트 ──────────────────────────────────────────────────────────────── */
 
 /**
@@ -249,7 +353,6 @@ const MAP_V2_FRAME_COUNT = 5;
  */
 export default function SignboardCanvas({
   resolution,
-  orientation,
   modeKey,
   variantKey,
   routeDesign = 'route-1',
@@ -258,6 +361,7 @@ export default function SignboardCanvas({
   fill = false,
 }) {
   const canvasRef = useRef(null);
+  const renderVersionRef = useRef(0);
   const { parkingLots } = useSignboardData({ refreshMs: 5000 });
   const [activeLotIndex, setActiveLotIndex] = useState(0);
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
@@ -276,7 +380,8 @@ export default function SignboardCanvas({
 
   /* ── 프레임 순환 (경로형·맵형 시안2 공용) ──────────────────────────────── */
   useEffect(() => {
-    setActiveFrameIndex(0);
+    const resetFrame = () => setActiveFrameIndex(0);
+    resetFrame();
 
     if (modeKey === 'route') {
       const frames = LARGE_ROUTE_FRAMES[variantKey]?.[routeDesign];
@@ -287,10 +392,17 @@ export default function SignboardCanvas({
       return () => clearInterval(timer);
     }
 
-    if (modeKey === 'map' && sizeGroup === 'small') {
+    if (modeKey === 'map' && sizeGroup === 'small' && smallDesign !== 'design-3') {
       const timer = setInterval(() => {
         setActiveFrameIndex((prev) => (prev + 1) % SMALL_MAP_THREE_FRAMES.length);
       }, SMALL_MAP_FRAME_MS);
+      return () => clearInterval(timer);
+    }
+
+    if (modeKey === 'map' && sizeGroup === 'medium' && (mapDesign === 'map-2' || variantKey === 'medium-3')) {
+      const timer = setInterval(() => {
+        setActiveFrameIndex((prev) => (prev + 1) % MEDIUM_MAP_V2_STATUSES.length);
+      }, MEDIUM_MAP_V2_FRAME_MS);
       return () => clearInterval(timer);
     }
 
@@ -308,8 +420,22 @@ export default function SignboardCanvas({
       return () => clearInterval(timer);
     }
 
+    if (modeKey === 'map' && mapDesign === 'map-3') {
+      const timer = setInterval(() => {
+        setActiveFrameIndex((prev) => (prev + 1) % MAP_V3_STATUSES.length);
+      }, MAP_V3_FRAME_MS);
+      return () => clearInterval(timer);
+    }
+
+    if (modeKey === 'map' && mapDesign === 'map-4') {
+      const timer = setInterval(() => {
+        setActiveFrameIndex((prev) => (prev + 1) % MAP_V4_STATUSES.length);
+      }, MAP_V4_FRAME_MS);
+      return () => clearInterval(timer);
+    }
+
     return undefined;
-  }, [modeKey, variantKey, routeDesign, mapDesign, sizeGroup]);
+  }, [modeKey, variantKey, routeDesign, mapDesign, sizeGroup, smallDesign]);
 
   /* ── 캔버스 렌더링 ────────────────────────────────────────────────────── */
   const render = useCallback(async () => {
@@ -317,6 +443,8 @@ export default function SignboardCanvas({
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
+    const version = ++renderVersionRef.current;
+    const isStale = () => renderVersionRef.current !== version;
 
     /* small + map (가로형): small_map_two_1/2.svg 2프레임 순환 */
     /* small + map (세로형) */
@@ -331,6 +459,7 @@ export default function SignboardCanvas({
       } catch {
         return;
       }
+      if (isStale()) return;
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       const pad = Math.round(canvas.width * 0.05);
@@ -340,6 +469,26 @@ export default function SignboardCanvas({
 
     /* small + map (가로형) */
     if (sizeGroup === 'small' && modeKey === 'map') {
+      /* 시안3: small_map_1.svg 단일 프레임 */
+      if (smallDesign === 'design-3') {
+        const replacements = ORIGINAL_P_COLORS.slice(0, 3).map((from, i) => ({
+          from,
+          to: STATUS_COLORS[parkingLots[i]?.status] ?? from,
+        }));
+        let img;
+        try {
+          img = await svgToImage(smallMap1Svg, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.height * 0.1);
+        ctx.drawImage(img, pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
+        return;
+      }
+
       const svgText = SMALL_MAP_THREE_FRAMES[activeFrameIndex % SMALL_MAP_THREE_FRAMES.length];
       const replacements = ORIGINAL_P_COLORS.slice(0, 3).map((from, i) => ({
         from,
@@ -351,6 +500,7 @@ export default function SignboardCanvas({
       } catch {
         return;
       }
+      if (isStale()) return;
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       const pad = Math.round(canvas.height * 0.1);
@@ -376,6 +526,7 @@ export default function SignboardCanvas({
           }
         }
       }
+      if (isStale()) return;
 
       if (smallDesign === 'design-2') {
         drawSmallPortraitD2(ctx, canvas, { parkingLot: lot, arrowImage, distance: meta.distance, name: meta.name });
@@ -387,6 +538,26 @@ export default function SignboardCanvas({
 
     /* small + route (가로형, small-1~4) */
     if (sizeGroup === 'small' && modeKey === 'route' && SMALL_LANDSCAPE_META[variantKey]) {
+      /* 시안3: small_path_2.svg 단일 프레임 */
+      if (smallDesign === 'design-3') {
+        const replacements = ORIGINAL_P_COLORS.slice(0, 3).map((from, i) => ({
+          from,
+          to: STATUS_COLORS[parkingLots[i]?.status] ?? from,
+        }));
+        let img;
+        try {
+          img = await svgToImage(smallPath2Svg, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.height * 0.1);
+        ctx.drawImage(img, pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
+        return;
+      }
+
       const meta = SMALL_LANDSCAPE_META[variantKey];
       const lot = parkingLots[meta.lotIndex];
       if (!lot) return;
@@ -403,6 +574,7 @@ export default function SignboardCanvas({
           }
         }
       }
+      if (isStale()) return;
 
       if (smallDesign === 'design-2') {
         drawSmallLandscapeD2(ctx, canvas, { parkingLot: lot, arrowImage, distance: meta.distance });
@@ -441,6 +613,7 @@ export default function SignboardCanvas({
             return;
           }
         }
+        if (isStale()) return;
 
         drawLargeMapV2(ctx, canvas, {
           frameIndex: frameIdx,
@@ -448,6 +621,140 @@ export default function SignboardCanvas({
           streetImage,
           parkingLots,
           variantKey,
+        });
+        return;
+      }
+
+      /* ── 시안3: SVG 전체화면 + 상태색 회전 순환 ── */
+      if (mapDesign === 'map-3') {
+        const shift = activeFrameIndex % MAP_V3_STATUSES.length;
+        // 도로 색상: 3색 회전 순환
+        const replacements = MAP_V3_ORIGINAL_COLORS.map((from, i) => ({
+          from,
+          to: STATUS_COLORS[MAP_V3_STATUSES[(i + shift) % MAP_V3_STATUSES.length]],
+        }));
+        // P 마커: 각각 독립적으로 상태색 순환 (4개 마커, 3상태 오프셋)
+        MAP_V3_P_MARKER_COLORS.forEach((from, i) => {
+          replacements.push({
+            from,
+            to: STATUS_COLORS[MAP_V3_STATUSES[(i + shift) % MAP_V3_STATUSES.length]],
+          });
+        });
+        // 홍천로 화살표 → 주황 고정
+        replacements.push({ from: MAP_V3_ARROW_COLOR, to: '#FDB813' });
+        let mapImage;
+        try {
+          mapImage = await svgToImage(LARGE_MAP_V3_SVG, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.width * 0.02);
+        const availW = canvas.width - pad * 2;
+        const availH = canvas.height - pad * 2;
+        const imgAspect = mapImage.naturalWidth / mapImage.naturalHeight;
+        const areaAspect = availW / availH;
+        let drawW, drawH;
+        if (imgAspect > areaAspect) {
+          drawW = availW;
+          drawH = drawW / imgAspect;
+        } else {
+          drawH = availH;
+          drawW = drawH * imgAspect;
+        }
+        const drawX = pad + (availW - drawW) / 2;
+        const drawY = pad + (availH - drawH) / 2;
+        ctx.drawImage(mapImage, drawX, drawY, drawW, drawH);
+        return;
+      }
+
+      /* ── 시안4: SVG 전체화면 + 상태색 회전 순환 ── */
+      if (mapDesign === 'map-4') {
+        const shift = activeFrameIndex % MAP_V4_STATUSES.length;
+        // 도로 색상: 3색 회전 순환
+        const replacements = MAP_V4_ORIGINAL_COLORS.map((from, i) => ({
+          from,
+          to: STATUS_COLORS[MAP_V4_STATUSES[(i + shift) % MAP_V4_STATUSES.length]],
+        }));
+        // P 마커: 각각 독립적으로 상태색 순환 (4개 마커, 3상태 오프셋)
+        MAP_V4_P_MARKER_COLORS.forEach((from, i) => {
+          replacements.push({
+            from,
+            to: STATUS_COLORS[MAP_V4_STATUSES[(i + shift) % MAP_V4_STATUSES.length]],
+          });
+        });
+        // 텍스트 플레이스홀더 → 검정(배경)으로 숨김
+        MAP_V4_TEXT_PLACEHOLDER_COLORS.forEach((from) => {
+          replacements.push({ from, to: '#000000' });
+        });
+        // 홍천로 화살표 → 주황 고정
+        replacements.push({ from: MAP_V4_ARROW_COLOR, to: '#FDB813' });
+        let mapImage;
+        try {
+          mapImage = await svgToImage(LARGE_MAP_V4_SVG, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.width * 0.02);
+        const availW = canvas.width - pad * 2;
+        const availH = canvas.height - pad * 2;
+        const imgAspect = mapImage.naturalWidth / mapImage.naturalHeight;
+        const areaAspect = availW / availH;
+        let drawW, drawH;
+        if (imgAspect > areaAspect) {
+          drawW = availW;
+          drawH = drawW / imgAspect;
+        } else {
+          drawH = availH;
+          drawW = drawH * imgAspect;
+        }
+        const drawX = pad + (availW - drawW) / 2;
+        const drawY = pad + (availH - drawH) / 2;
+        ctx.drawImage(mapImage, drawX, drawY, drawW, drawH);
+        // 텍스트 오버레이: 상태 라벨 (여유/혼잡/만차)
+        const scaleX = drawW / MAP_V4_SVG_WIDTH;
+        const scaleY = drawH / MAP_V4_SVG_HEIGHT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        MAP_V4_TEXT_OVERLAYS.forEach(({ x, y, colorIdx, fontSize, fixedLabel, capacity }) => {
+          let status;
+          if (colorIdx >= 0) {
+            // 도로: 기존 순환 로직
+            status = MAP_V4_STATUSES[(colorIdx + shift) % MAP_V4_STATUSES.length];
+          } else {
+            // 주차장: 각각 독립 랜덤 상태
+            const rand = Math.random();
+            if (rand < 0.4) status = 'available';
+            else if (rand < 0.75) status = 'crowded';
+            else status = 'full';
+          }
+          const color = STATUS_COLORS[status];
+          const fs = Math.round(fontSize * scaleY);
+          const cx = drawX + x * scaleX;
+          const cy = drawY + y * scaleY;
+
+          if (fixedLabel) {
+            ctx.font = `bold ${fs}px sans-serif`;
+            ctx.fillStyle = color;
+            ctx.fillText(fixedLabel, cx, cy);
+          } else if (capacity) {
+            // "10면 여유" — 같은 폰트 크기, 가운데 정렬
+            const [lo, hi] = MAP_V4_STATUS_RATIO[status];
+            const count = Math.round(capacity * (lo + Math.random() * (hi - lo)));
+            const label = `${count}면 ${MAP_V4_STATUS_LABELS[status]}`;
+            ctx.font = `bold ${fs}px sans-serif`;
+            ctx.fillStyle = color;
+            ctx.fillText(label, cx, cy);
+          } else {
+            ctx.font = `bold ${fs}px sans-serif`;
+            ctx.fillStyle = color;
+            ctx.fillText(MAP_V4_STATUS_LABELS[status], cx, cy);
+          }
         });
         return;
       }
@@ -470,6 +777,7 @@ export default function SignboardCanvas({
       } catch {
         return;
       }
+      if (isStale()) return;
 
       const lot = parkingLots[activeLotIndex];
       if (!lot) return;
@@ -530,6 +838,7 @@ export default function SignboardCanvas({
       } catch {
         return;
       }
+      if (isStale()) return;
 
       drawLargePath(ctx, canvas, { pathImage, parkingLot: lot });
       return;
@@ -537,6 +846,119 @@ export default function SignboardCanvas({
 
     /* medium + map */
     if (sizeGroup === 'medium' && modeKey === 'map') {
+      /* ── medium-3 시안2: SVG 전체화면 + 텍스트 오버레이 (medium-map-6-1.svg) ── */
+      if (variantKey === 'medium-3' && mapDesign === 'map-2') {
+        const shift = activeFrameIndex % MEDIUM_MAP_V2_STATUSES.length;
+        const replacements = MEDIUM_MAP_V6_ROAD_COLORS.map((from, i) => ({
+          from,
+          to: STATUS_COLORS[MEDIUM_MAP_V2_STATUSES[(i + shift) % MEDIUM_MAP_V2_STATUSES.length]],
+        }));
+        MEDIUM_MAP_V6_P_COLORS.forEach((from, i) => {
+          replacements.push({
+            from,
+            to: STATUS_COLORS[MEDIUM_MAP_V2_STATUSES[(i + shift) % MEDIUM_MAP_V2_STATUSES.length]],
+          });
+        });
+        MEDIUM_MAP_V6_TEXT_COLORS.forEach((from) => {
+          replacements.push({ from, to: '#000000' });
+        });
+        // 꽃뫼로 화살표 → 주황색 고정
+        replacements.push({ from: MEDIUM_MAP_V6_ARROW_COLOR, to: '#FDB813' });
+        let mapImage;
+        try {
+          mapImage = await svgToImage(mediumMap6Svg, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.width * 0.02);
+        const availW = canvas.width - pad * 2;
+        const availH = canvas.height - pad * 2;
+        const imgAspect = mapImage.naturalWidth / mapImage.naturalHeight;
+        const areaAspect = availW / availH;
+        let drawW, drawH;
+        if (imgAspect > areaAspect) {
+          drawW = availW;
+          drawH = drawW / imgAspect;
+        } else {
+          drawH = availH;
+          drawW = drawH * imgAspect;
+        }
+        const drawX = pad + (availW - drawW) / 2;
+        const drawY = pad + (availH - drawH) / 2;
+        ctx.drawImage(mapImage, drawX, drawY, drawW, drawH);
+        // 텍스트 오버레이
+        const scaleX = drawW / MEDIUM_MAP_V6_SVG_WIDTH;
+        const scaleY = drawH / MEDIUM_MAP_V6_SVG_HEIGHT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        MEDIUM_MAP_V6_TEXT_OVERLAYS.forEach(({ x, y, fontSize }) => {
+          const rand = Math.random();
+          let status;
+          if (rand < 0.4) status = 'available';
+          else if (rand < 0.75) status = 'crowded';
+          else status = 'full';
+          const color = STATUS_COLORS[status];
+          const fs = Math.round(fontSize * scaleY);
+          const cx = drawX + x * scaleX;
+          const cy = drawY + y * scaleY;
+          ctx.font = `bold ${fs}px sans-serif`;
+          ctx.fillStyle = color;
+          ctx.fillText(MEDIUM_MAP_V6_STATUS_LABELS[status], cx, cy);
+        });
+        return;
+      }
+
+      /* ── medium 시안2 / medium-3(시안 하나): SVG 전체화면 + 상태색 회전 순환 ── */
+      if ((mapDesign === 'map-2' || variantKey === 'medium-3') && MEDIUM_MAP_V2_CONFIG[variantKey]) {
+        const cfg = MEDIUM_MAP_V2_CONFIG[variantKey];
+        const shift = activeFrameIndex % MEDIUM_MAP_V2_STATUSES.length;
+        // 도로 색상: 3색 회전 순환
+        const replacements = cfg.roadColors.map((from, i) => ({
+          from,
+          to: STATUS_COLORS[MEDIUM_MAP_V2_STATUSES[(i + shift) % MEDIUM_MAP_V2_STATUSES.length]],
+        }));
+        // P 마커: 각각 독립적으로 상태색 순환
+        cfg.pColors.forEach((from, i) => {
+          replacements.push({
+            from,
+            to: STATUS_COLORS[MEDIUM_MAP_V2_STATUSES[(i + shift) % MEDIUM_MAP_V2_STATUSES.length]],
+          });
+        });
+        // 화살표 → 주황 고정
+        if (cfg.arrowColor) {
+          replacements.push({ from: cfg.arrowColor, to: '#FDB813' });
+        }
+        let mapImage;
+        try {
+          mapImage = await svgToImage(cfg.svg, replacements);
+        } catch {
+          return;
+        }
+        if (isStale()) return;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const pad = Math.round(canvas.width * 0.02);
+        const availW = canvas.width - pad * 2;
+        const availH = canvas.height - pad * 2;
+        const imgAspect = mapImage.naturalWidth / mapImage.naturalHeight;
+        const areaAspect = availW / availH;
+        let drawW, drawH;
+        if (imgAspect > areaAspect) {
+          drawW = availW;
+          drawH = drawW / imgAspect;
+        } else {
+          drawH = availH;
+          drawW = drawH * imgAspect;
+        }
+        const drawX = pad + (availW - drawW) / 2;
+        const drawY = pad + (availH - drawH) / 2;
+        ctx.drawImage(mapImage, drawX, drawY, drawW, drawH);
+        return;
+      }
+
       const frameIdx = activeFrameIndex % MEDIUM_MAP_FRAME_COUNT;
 
       /* ── medium-1 ── */
@@ -565,6 +987,7 @@ export default function SignboardCanvas({
             return;
           }
         }
+        if (isStale()) return;
 
         drawMediumMap1(ctx, canvas, { frameIndex: frameIdx, mapImage, streetImage, parkingLots });
         return;
@@ -602,6 +1025,7 @@ export default function SignboardCanvas({
             /* 무시 */
           }
         }
+        if (isStale()) return;
 
         drawMediumMap2(ctx, canvas, { frameIndex: frameIdx, mapImage, streetImage, parkingLots, arrowImage });
         return;
@@ -613,7 +1037,16 @@ export default function SignboardCanvas({
     /* medium + route */
     if (sizeGroup === 'medium' && modeKey === 'route') {
       const svgText = MEDIUM_PATH_SVGS[variantKey];
-      if (!svgText) return;
+      if (!svgText) {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold ${Math.round(16 * dpr)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${variantKey} 경로형 렌더러 준비 중`, canvas.width / 2, canvas.height / 2);
+        return;
+      }
 
       const pColors = MEDIUM_PATH_1_P_COLORS;
       const replacements = pColors.map(({ from, lotIndex }) => ({
@@ -627,6 +1060,7 @@ export default function SignboardCanvas({
       } catch {
         return;
       }
+      if (isStale()) return;
 
       const lot = parkingLots[activeLotIndex];
       if (!lot) return;
@@ -646,7 +1080,18 @@ export default function SignboardCanvas({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${variantKey} / ${modeKey} 렌더러 준비 중`, canvas.width / 2, canvas.height / 2);
-  }, [variantKey, modeKey, parkingLots, activeLotIndex, activeFrameIndex, routeDesign, mapDesign, smallDesign, dpr]);
+  }, [
+    variantKey,
+    modeKey,
+    parkingLots,
+    activeLotIndex,
+    activeFrameIndex,
+    routeDesign,
+    mapDesign,
+    smallDesign,
+    dpr,
+    sizeGroup,
+  ]);
 
   useEffect(() => {
     render();

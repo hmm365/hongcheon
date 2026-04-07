@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SignboardCanvas from './SignboardCanvas';
 import SmallTextMarquee from './SmallTextMarquee';
-import { MODE_OPTIONS, formatResolution, getSizeConfig } from './config';
+import { MODE_OPTIONS, formatResolution, getSizeConfig, isModeSupported } from './config';
 import { drawIlbangTonghaeng } from './renderers/smallPortrait';
 import { svgToImage } from './svgUtils';
 import goSvg from '../../assets/signboard/go.svg?raw';
@@ -58,6 +58,9 @@ export default function SmallSignboard({
   onSmallDesignChange,
   variantKey,
   onVariantChange,
+  selectedMode,
+  onModeChange,
+  selectedSize,
 }) {
   const sizeConfig = getSizeConfig('small');
 
@@ -74,6 +77,7 @@ export default function SmallSignboard({
 
   useEffect(() => {
     if (activeVariant.orientation !== 'portrait' || modeKey === 'text') return undefined;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPortraitFrameIndex(0);
     const timer = setInterval(() => {
       setPortraitFrameIndex((prev) => (prev + 1) % portraitFrameCount);
@@ -87,6 +91,8 @@ export default function SmallSignboard({
         <SmallTextMarquee
           resolution={activeVariant.resolution}
           orientation={activeVariant.orientation}
+          design={smallDesign}
+          fill
         />
       );
     }
@@ -114,6 +120,30 @@ export default function SmallSignboard({
         <span className="rounded-full bg-white/85 px-4 py-1.5 text-sm font-medium text-slate-600 ring-1 ring-slate-300/70">
           {orientationLabel} 디스플레이 {formatResolution(activeVariant.resolution)}
         </span>
+      </div>
+
+      {/* 모드 탭 */}
+      <div className="flex flex-wrap gap-2">
+        {MODE_OPTIONS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={!isModeSupported(selectedSize, item.key)}
+            onClick={() => {
+              if (isModeSupported(selectedSize, item.key)) {
+                onModeChange(item.key);
+              }
+            }}
+            className={[
+              'rounded-full px-4 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40',
+              selectedMode === item.key
+                ? 'bg-orange-500 text-white'
+                : 'bg-white/70 text-slate-600 ring-1 ring-slate-300/70 hover:bg-white',
+            ].join(' ')}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       {/* 변종 탭 – 가로형 */}
@@ -157,8 +187,8 @@ export default function SmallSignboard({
         )}
       </div>
 
-      {/* 시안1 / 시안2 토글 (텍스트형 제외) */}
-      {modeKey !== 'text' && (
+      {/* 시안 선택 */}
+      {(modeKey !== 'text' || activeVariant.orientation === 'landscape') && (
         <div className="flex flex-wrap gap-2">
           {SMALL_DESIGNS.map((d) => (
             <button
@@ -183,6 +213,7 @@ export default function SmallSignboard({
         <SmallTextMarquee
           resolution={activeVariant.resolution}
           orientation={activeVariant.orientation}
+          design={smallDesign}
         />
       ) : activeVariant.orientation === 'portrait' ? (
         /* 세로형: 일방통행 → 신장대로 → 번영로 순환 */

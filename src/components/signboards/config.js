@@ -15,6 +15,7 @@ export const SIZE_OPTIONS = [
     variants: [
       { key: 'medium-1', label: '마지기로 남북측', orientation: 'landscape', resolution: { width: 512, height: 320 } },
       { key: 'medium-2', label: '마지기로 북남측', orientation: 'landscape', resolution: { width: 512, height: 320 } },
+      { key: 'medium-3', label: '꽃뫼로 서동측', orientation: 'landscape', resolution: { width: 512, height: 320 } },
     ],
   },
   {
