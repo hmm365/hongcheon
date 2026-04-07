@@ -17,6 +17,8 @@ export default function MediumSignboard({
   selectedMode,
   onModeChange,
   selectedSize,
+  statusOverrides,
+  paused,
 }) {
   const sizeConfig = getSizeConfig('medium');
   const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
@@ -31,6 +33,8 @@ export default function MediumSignboard({
         modeKey={modeKey}
         variantKey={variant.key}
         mapDesign={mapDesign}
+        statusOverrides={statusOverrides}
+        paused={paused}
         fill
       />
     );
@@ -110,6 +114,8 @@ export default function MediumSignboard({
         modeKey={modeKey}
         variantKey={variant.key}
         mapDesign={mapDesign}
+        statusOverrides={statusOverrides}
+        paused={paused}
       />
     </div>
   );

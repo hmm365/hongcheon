@@ -10,6 +10,7 @@ import goSvg from '../../assets/signboard/go.svg?raw';
 const SMALL_DESIGNS = [
   { key: 'design-1', label: '시안1' },
   { key: 'design-2', label: '시안2' },
+  { key: 'design-3', label: '시안3' },
 ];
 
 /** 일방통행 고정 간판 캔버스 */
@@ -61,6 +62,8 @@ export default function SmallSignboard({
   selectedMode,
   onModeChange,
   selectedSize,
+  statusOverrides,
+  paused,
 }) {
   const sizeConfig = getSizeConfig('small');
 
@@ -103,6 +106,8 @@ export default function SmallSignboard({
         modeKey={modeKey}
         variantKey={activeVariant.key}
         smallDesign={smallDesign}
+        statusOverrides={statusOverrides}
+        paused={paused}
         fill
       />
     );
@@ -190,7 +195,7 @@ export default function SmallSignboard({
       {/* 시안 선택 */}
       {(modeKey !== 'text' || activeVariant.orientation === 'landscape') && (
         <div className="flex flex-wrap gap-2">
-          {SMALL_DESIGNS.map((d) => (
+          {SMALL_DESIGNS.filter((d) => modeKey !== 'text' || d.key !== 'design-3').map((d) => (
             <button
               key={d.key}
               type="button"
@@ -227,6 +232,8 @@ export default function SmallSignboard({
               modeKey={modeKey}
               variantKey={portraitVariants[portraitFrameIndex - 1].key}
               smallDesign={smallDesign}
+              statusOverrides={statusOverrides}
+              paused={paused}
             />
           )}
         </div>
@@ -237,6 +244,8 @@ export default function SmallSignboard({
           modeKey={modeKey}
           variantKey={activeVariant.key}
           smallDesign={smallDesign}
+          statusOverrides={statusOverrides}
+          paused={paused}
         />
       )}
     </div>

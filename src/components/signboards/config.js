@@ -47,11 +47,11 @@ export function getAllowedVariants(sizeKey, modeKey) {
   const sizeConfig = getSizeConfig(sizeKey);
 
   if (sizeKey === 'large' && modeKey === 'text') {
-    return [];
+    return sizeConfig.variants;
   }
 
   if (sizeKey === 'medium' && modeKey === 'text') {
-    return [];
+    return sizeConfig.variants;
   }
 
   return sizeConfig.variants;

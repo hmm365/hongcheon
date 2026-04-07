@@ -60,7 +60,7 @@ function drawFrame0(ctx, W, H, mapImage) {
 }
 
 /** Frame 1: 공영주차장 목록 (3개) */
-function drawFrame1(ctx, W, H, lots) {
+export function drawFrame1(ctx, W, H, lots) {
   drawBackground(ctx, W, H);
   const n = lots.length;
   const nameFontSize = Math.round(H * 0.13);
@@ -90,7 +90,7 @@ function drawFrame2(ctx, W, H, streetImage) {
 }
 
 /** Frame 3: 노상주차장 잔여 대수 */
-function drawFrame3(ctx, W, H, lot) {
+export function drawFrame3(ctx, W, H, lot) {
   drawBackground(ctx, W, H);
   if (!lot) return;
 
@@ -177,7 +177,7 @@ export function drawMediumMap1(ctx, canvas, { frameIndex, mapImage, streetImage,
  * ══════════════════════════════════════════════════════════════ */
 
 /** medium-2 frame 3 전용: 우회 주차장 안내 */
-function drawDetourFrame(ctx, W, H, lot, arrowImage) {
+export function drawDetourFrame(ctx, W, H, lot, arrowImage) {
   drawBackground(ctx, W, H);
   if (!lot) return;
 

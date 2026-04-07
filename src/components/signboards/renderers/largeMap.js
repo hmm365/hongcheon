@@ -228,7 +228,7 @@ function drawV2Frame0(ctx, W, H, mapImage) {
 }
 
 /** Frame 1: 공영주차장 목록 텍스트 (3개) */
-function drawV2Frame1(ctx, W, H, lots) {
+export function drawV2Frame1(ctx, W, H, lots) {
   drawBackground(ctx, W, H);
   const n = lots.length;
   const nameFontSize = Math.round(H * 0.135);
@@ -259,7 +259,7 @@ function drawV2Frame2(ctx, W, H, streetImage) {
 }
 
 /** Frame 3: 노상주차장 상세 – 가운데 정렬, 상태·잔여 한 줄 인라인 */
-function drawV2Frame3(ctx, W, H, lot) {
+export function drawV2Frame3(ctx, W, H, lot) {
   if (!lot) return;
   drawBackground(ctx, W, H);
   ctx.textBaseline = 'middle';
@@ -318,7 +318,7 @@ function drawV2Frame3(ctx, W, H, lot) {
 }
 
 /** Frame 4: 우회주차장 안내 */
-function drawV2Frame4(ctx, W, H, lot, variantKey) {
+export function drawV2Frame4(ctx, W, H, lot, variantKey) {
   if (!lot) return;
   drawBackground(ctx, W, H);
   ctx.textAlign = 'center';

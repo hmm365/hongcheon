@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import LargeSignboard from './components/signboards/LargeSignboard';
 import MediumSignboard from './components/signboards/MediumSignboard';
+import ParkingStatusControls from './components/signboards/ParkingStatusControls';
 import SmallSignboard from './components/signboards/SmallSignboard';
 import { MODE_OPTIONS, SIZE_OPTIONS, getActiveMode, isModeSupported } from './components/signboards/config';
 
@@ -14,8 +15,10 @@ function App() {
   const [mapDesign, setMapDesign] = useState('map-1');
   const [smallDesign, setSmallDesign] = useState('design-1');
   const [smallVariantKey, setSmallVariantKey] = useState('small-1');
+  const [statusOverrides, setStatusOverrides] = useState({});
 
   const activeMode = getActiveMode(selectedSize, selectedMode);
+  const paused = Object.keys(statusOverrides).length > 0;
 
   useEffect(() => {
     if (!isPreviewExpanded) {
@@ -46,7 +49,7 @@ function App() {
   };
 
   const preview = useMemo(() => {
-    const props = { modeKey: activeMode, expand: isPreviewExpanded, ...modeProps };
+    const props = { modeKey: activeMode, expand: isPreviewExpanded, ...modeProps, statusOverrides, paused };
     if (selectedSize === 'large') {
       return (
         <LargeSignboard
@@ -91,6 +94,8 @@ function App() {
     smallDesign,
     smallVariantKey,
     selectedMode,
+    statusOverrides,
+    paused,
   ]);
 
   return (
@@ -155,6 +160,10 @@ function App() {
               전체보기 ↗
             </button>
           </div>
+          <ParkingStatusControls
+            statusOverrides={statusOverrides}
+            onStatusOverrideChange={setStatusOverrides}
+          />
         </div>
       </main>
     </>

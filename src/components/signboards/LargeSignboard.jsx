@@ -27,6 +27,8 @@ export default function LargeSignboard({
   selectedMode,
   onModeChange,
   selectedSize,
+  statusOverrides,
+  paused,
 }) {
   const sizeConfig = getSizeConfig('large');
   const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
@@ -43,6 +45,8 @@ export default function LargeSignboard({
         variantKey={variant.key}
         routeDesign={routeDesign}
         mapDesign={mapDesign}
+        statusOverrides={statusOverrides}
+        paused={paused}
         fill
       />
     );
@@ -142,6 +146,8 @@ export default function LargeSignboard({
         variantKey={variant.key}
         routeDesign={routeDesign}
         mapDesign={mapDesign}
+        statusOverrides={statusOverrides}
+        paused={paused}
       />
     </div>
   );

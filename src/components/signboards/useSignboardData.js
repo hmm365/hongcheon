@@ -49,26 +49,19 @@ function enrichLots(lots) {
 /**
  * @param {object} [options]
  * @param {number} [options.refreshMs=5000]  폴링 간격 (ms). 0이면 폴링 비활성화.
+ * @param {Object<string, string>} [options.statusOverrides]  lotId → status 수동 오버라이드
  * @returns {{ parkingLots: Array, isLoading: boolean }}
  */
-export function useSignboardData({ refreshMs = 5000 } = {}) {
+export function useSignboardData({ refreshMs = 5000, statusOverrides } = {}) {
   const [parkingLots, setParkingLots] = useState(() => enrichLots(DEMO_LOTS));
   const [isLoading, setIsLoading] = useState(false);
 
+  const hasOverrides = statusOverrides && Object.keys(statusOverrides).length > 0;
+
   useEffect(() => {
-    if (refreshMs <= 0) return undefined;
+    if (refreshMs <= 0 || hasOverrides) return undefined;
 
     // TODO: 실제 API 연동 시 여기를 교체
-    // async function fetchData() {
-    //   setIsLoading(true);
-    //   try {
-    //     const res = await fetch('/api/parking-lots');
-    //     const data = await res.json();
-    //     setParkingLots(enrichLots(data));
-    //   } finally {
-    //     setIsLoading(false);
-    //   }
-    // }
 
     // 데모: 각 lot 의 demoRange 범위 내에서 소폭 드리프트
     const timer = setInterval(() => {
@@ -87,7 +80,18 @@ export function useSignboardData({ refreshMs = 5000 } = {}) {
     }, refreshMs);
 
     return () => clearInterval(timer);
-  }, [refreshMs]);
+  }, [refreshMs, hasOverrides]);
 
-  return { parkingLots, isLoading };
+  // statusOverrides 적용: 수동 오버라이드가 있으면 해당 lot의 status를 덮어씀
+  const finalLots = statusOverrides
+    ? parkingLots.map((lot) => {
+        const override = statusOverrides[lot.id];
+        return override ? { ...lot, status: override } : lot;
+      })
+    : parkingLots;
+
+  return { parkingLots: finalLots, isLoading };
 }
+
+/** 데모 주차장 목록 (외부에서 참조용) */
+export const PARKING_LOTS = DEMO_LOTS;
