@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import SignboardCanvas from './SignboardCanvas';
+import SignboardCanvas, { SMALL_PORTRAIT_FRAMES, SMALL_LANDSCAPE_FRAMES } from './SignboardCanvas';
 import SmallTextMarquee from './SmallTextMarquee';
-import { MODE_OPTIONS, formatResolution, getSizeConfig, isModeSupported } from './config';
+import { MODE_OPTIONS, formatResolution, getAllowedVariants, getSizeConfig, isModeSupported } from './config';
 import { drawIlbangTonghaeng } from './renderers/smallPortrait';
+import { drawLandscapeIlbangD1, drawLandscapeIlbangD2 } from './renderers/smallLandscape';
 import { svgToImage } from './svgUtils';
 import goSvg from '../../assets/signboard/go.svg?raw';
 
-/** 소형 가로형 디자인 시안 */
-const SMALL_DESIGNS = [
-  { key: 'design-1', label: '시안1' },
-  { key: 'design-2', label: '시안2' },
-  { key: 'design-3', label: '시안3' },
-];
-
-/** 일방통행 고정 간판 캔버스 */
-function IlbangTonghaengCanvas({ resolution }) {
+/** 일방통행 캔버스 (라운딩 없음, 합성용) */
+function IlbangTonghaengCanvasRaw({ resolution }) {
   const canvasRef = useRef(null);
   const dpr = typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 1, 1) : 1;
 
@@ -49,8 +43,50 @@ function IlbangTonghaengCanvas({ resolution }) {
   );
 }
 
-/** 세로형 애니메이션 전환 간격 (ms) */
-const PORTRAIT_CYCLE_MS = 3000;
+/** 가로형 일방통행 캔버스 */
+function LandscapeIlbangCanvas({ resolution, design = 'design-1' }) {
+  const canvasRef = useRef(null);
+  const dpr = typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 1, 1) : 1;
+
+  const render = useCallback(async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    if (design === 'design-2') {
+      let arrowImage = null;
+      try {
+        arrowImage = await svgToImage(goSvg, [{ from: 'black', to: '#FFFFFF' }]);
+      } catch {
+        /* 무시 */
+      }
+      drawLandscapeIlbangD2(ctx, canvas, { arrowImage });
+    } else {
+      drawLandscapeIlbangD1(ctx, canvas);
+    }
+  }, [design]);
+
+  useEffect(() => {
+    render();
+    document.fonts.ready.then(() => render());
+  }, [render]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={resolution.width * dpr}
+      height={resolution.height * dpr}
+      style={{ width: resolution.width, height: resolution.height, display: 'block' }}
+      className="rounded-xl"
+    />
+  );
+}
+
+const SMALL_DESIGNS = [
+  { key: 'design-1', label: '시안1' },
+  { key: 'design-2', label: '시안2' },
+  { key: 'design-3', label: '시안3' },
+];
 
 export default function SmallSignboard({
   modeKey,
@@ -67,26 +103,32 @@ export default function SmallSignboard({
 }) {
   const sizeConfig = getSizeConfig('small');
 
-  const landscapeVariants = sizeConfig.variants.filter((v) => v.orientation === 'landscape');
-  const portraitVariants = sizeConfig.variants.filter((v) => v.orientation === 'portrait');
+  const allowedVariants = getAllowedVariants('small', modeKey);
+  const landscapeVariants = allowedVariants.filter((v) => v.orientation === 'landscape');
+  const portraitVariants = allowedVariants.filter((v) => v.orientation === 'portrait');
 
   const isPortraitSupported = true;
-  const allowedVariants = sizeConfig.variants;
   const activeVariant = allowedVariants.find((v) => v.key === variantKey) ?? allowedVariants[0];
 
-  // 세로형 애니메이션 인덱스: 0=일방통행, 1..n=portraitVariants
-  const portraitFrameCount = 1 + portraitVariants.length; // 일방통행(1) + 세로형 간판들
-  const [portraitFrameIndex, setPortraitFrameIndex] = useState(0);
+  // 프레임 순환: 0=일방통행, 1..n=주차장 프레임 (가로형/세로형 공통)
+  const isPortrait = activeVariant.orientation === 'portrait';
+  const frameKeys = isPortrait
+    ? (SMALL_PORTRAIT_FRAMES[activeVariant.key] ?? [activeVariant.key])
+    : (SMALL_LANDSCAPE_FRAMES[activeVariant.key] ?? [activeVariant.key]);
+  const hasFrameCycle = frameKeys.length > 0 && modeKey === 'route' && smallDesign !== 'design-3';
+  const frameCount = hasFrameCycle ? 1 + frameKeys.length : 1; // 일방통행(1) + 주차장 프레임
+  const [frameIndex, setFrameIndex] = useState(0);
+
+  const CYCLE_MS = 3000;
 
   useEffect(() => {
-    if (activeVariant.orientation !== 'portrait' || modeKey === 'text') return undefined;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPortraitFrameIndex(0);
+    if (!hasFrameCycle || modeKey === 'text' || paused) return undefined;
+    setFrameIndex(0);
     const timer = setInterval(() => {
-      setPortraitFrameIndex((prev) => (prev + 1) % portraitFrameCount);
-    }, PORTRAIT_CYCLE_MS);
+      setFrameIndex((prev) => (prev + 1) % frameCount);
+    }, CYCLE_MS);
     return () => clearInterval(timer);
-  }, [activeVariant.orientation, modeKey, portraitFrameCount]);
+  }, [activeVariant.key, modeKey, frameCount, paused, hasFrameCycle]);
 
   if (expand) {
     if (modeKey === 'text') {
@@ -195,7 +237,11 @@ export default function SmallSignboard({
       {/* 시안 선택 */}
       {(modeKey !== 'text' || activeVariant.orientation === 'landscape') && (
         <div className="flex flex-wrap gap-2">
-          {SMALL_DESIGNS.filter((d) => modeKey !== 'text' || d.key !== 'design-3').map((d) => (
+          {SMALL_DESIGNS.filter(
+            (d) =>
+              (modeKey !== 'text' || d.key !== 'design-3') &&
+              (activeVariant.orientation !== 'portrait' || d.key !== 'design-3'),
+          ).map((d) => (
             <button
               key={d.key}
               type="button"
@@ -220,21 +266,51 @@ export default function SmallSignboard({
           orientation={activeVariant.orientation}
           design={smallDesign}
         />
-      ) : activeVariant.orientation === 'portrait' ? (
-        /* 세로형: 일방통행 → 신장대로 → 번영로 순환 */
-        <div className="flex items-start">
-          {portraitFrameIndex === 0 ? (
-            <IlbangTonghaengCanvas resolution={portraitVariants[0].resolution} />
+      ) : hasFrameCycle ? (
+        /* 경로형 프레임 순환: 일방통행 → 주차장 프레임들 */
+        <div className="relative inline-block">
+          {frameIndex === 0 ? (
+            isPortrait ? (
+              <IlbangTonghaengCanvasRaw resolution={activeVariant.resolution} />
+            ) : (
+              <LandscapeIlbangCanvas
+                resolution={activeVariant.resolution}
+                design={smallDesign}
+              />
+            )
           ) : (
             <SignboardCanvas
-              resolution={portraitVariants[portraitFrameIndex - 1].resolution}
-              orientation={portraitVariants[portraitFrameIndex - 1].orientation}
+              resolution={activeVariant.resolution}
+              orientation={activeVariant.orientation}
               modeKey={modeKey}
-              variantKey={portraitVariants[portraitFrameIndex - 1].key}
+              variantKey={frameKeys[frameIndex - 1]}
               smallDesign={smallDesign}
               statusOverrides={statusOverrides}
               paused={paused}
             />
+          )}
+          {paused && frameCount > 1 && (
+            <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+                <button
+                  type="button"
+                  onClick={() => setFrameIndex((prev) => (prev - 1 + frameCount) % frameCount)}
+                  className="rounded px-1.5 hover:bg-white/20"
+                >
+                  ◀
+                </button>
+                <span>
+                  프레임 {frameIndex + 1}/{frameCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFrameIndex((prev) => (prev + 1) % frameCount)}
+                  className="rounded px-1.5 hover:bg-white/20"
+                >
+                  ▶
+                </button>
+              </div>
+            </div>
           )}
         </div>
       ) : (

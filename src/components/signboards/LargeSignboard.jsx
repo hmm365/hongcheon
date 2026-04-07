@@ -1,5 +1,5 @@
 import SignboardCanvas from './SignboardCanvas';
-import { MODE_OPTIONS, formatResolution, getSizeConfig, isModeSupported } from './config';
+import { MODE_OPTIONS, formatResolution, getAllowedVariants, getSizeConfig, isModeSupported } from './config';
 
 /** large-1 경로형에서 선택 가능한 디자인 시안 */
 const ROUTE_DESIGNS = [
@@ -31,7 +31,8 @@ export default function LargeSignboard({
   paused,
 }) {
   const sizeConfig = getSizeConfig('large');
-  const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
+  const allowedVariants = getAllowedVariants('large', modeKey);
+  const variant = allowedVariants.find((v) => v.key === variantKey) ?? allowedVariants[0];
 
   const showRouteDesigns = modeKey === 'route' && (variantKey === 'large-1' || variantKey === 'large-2');
   const showMapDesigns = modeKey === 'map';
@@ -85,7 +86,7 @@ export default function LargeSignboard({
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        {sizeConfig.variants.map((v) => (
+        {allowedVariants.map((v) => (
           <button
             key={v.key}
             type="button"

@@ -118,10 +118,10 @@ export function drawSmallPortraitD1(ctx, canvas, { parkingLot, arrowImage, dista
   ctx.textBaseline = 'middle';
   ctx.fillText(distance, W / 2, row2CY);
 
-  // "주" "차" (행3, 흰색)
+  // "주" "차" (행3, 상태 색)
   const charFs = Math.round(cellH * 0.52);
   ctx.font = `900 ${charFs}px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = statusColor;
   ctx.fillText('주', cellW * 0.5, row3CY);
   ctx.fillText('차', cellW * 1.5, row3CY);
 

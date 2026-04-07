@@ -47,11 +47,15 @@ export function getAllowedVariants(sizeKey, modeKey) {
   const sizeConfig = getSizeConfig(sizeKey);
 
   if (sizeKey === 'large' && modeKey === 'text') {
-    return sizeConfig.variants;
+    return sizeConfig.variants.filter((v) => v.key === 'large-1');
   }
 
-  if (sizeKey === 'medium' && modeKey === 'text') {
-    return sizeConfig.variants;
+  if (sizeKey === 'medium' && (modeKey === 'route' || modeKey === 'text')) {
+    return sizeConfig.variants.filter((v) => v.key === 'medium-1');
+  }
+
+  if (sizeKey === 'small') {
+    return sizeConfig.variants.filter((v) => v.key === 'small-1' || v.key === 'small-5');
   }
 
   return sizeConfig.variants;

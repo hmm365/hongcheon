@@ -255,7 +255,24 @@ const SMALL_LANDSCAPE_META = {
  */
 const SMALL_PORTRAIT_META = {
   'small-5': { direction: 'go', distance: '150m', lotIndex: 0, name: '신장대로' },
+  'small-5b': { direction: 'right', distance: '80m', lotIndex: 0, name: '5길' },
   'small-6': { direction: 'right', distance: '200m', lotIndex: 1, name: '번영로' },
+};
+
+/**
+ * 세로형 프레임 순환 순서 (일방통행 제외)
+ * SmallSignboard 에서 참조
+ */
+export const SMALL_PORTRAIT_FRAMES = {
+  'small-5': ['small-5', 'small-5b'],
+};
+
+/**
+ * 가로형 프레임 순환 순서 (일방통행 제외)
+ * SmallSignboard 에서 참조
+ */
+export const SMALL_LANDSCAPE_FRAMES = {
+  'small-1': ['small-1', 'small-2'],
 };
 
 /**

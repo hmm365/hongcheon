@@ -134,7 +134,7 @@ export function drawSmallLandscapeD1(ctx, canvas, { parkingLot, arrowImage, dist
   ctx.textBaseline = 'middle';
   ctx.fillText(distance, halfW / 2, botRowY);
 
-  // ── 우측 패널: "주" "차" (흰색) ──
+  // ── 우측 패널: "주" "차" (상태 색) ──
   // 우측 패널(halfW~W) 안에서 좌우 대칭 inset: 각 글자를 패널 1/4, 3/4 지점에 배치
   const rInset = halfW * 0.12; // 패널 양쪽 여백
   const rUsable = halfW - rInset * 2;
@@ -142,7 +142,7 @@ export function drawSmallLandscapeD1(ctx, canvas, { parkingLot, arrowImage, dist
   const char1X = halfW + rInset + rUsable * 0.75;
   const charFs = Math.round(cellH * 0.52);
   ctx.font = `900 ${charFs}px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = statusColor;
   ctx.fillText('주', char0X, topRowY);
   ctx.fillText('차', char1X, topRowY);
 
@@ -199,14 +199,14 @@ export function drawSmallLandscapeD2(ctx, canvas, { parkingLot, arrowImage, dist
   ctx.fillStyle = '#000000';
   ctx.fillRect(halfW, 0, halfW, H);
 
-  // ── 우측 패널: "주" "차" (흰색) ──
+  // ── 우측 패널: "주" "차" (상태 색) ──
   const rInset2 = halfW * 0.12;
   const rUsable2 = halfW - rInset2 * 2;
   const char0X2 = halfW + rInset2 + rUsable2 * 0.25;
   const char1X2 = halfW + rInset2 + rUsable2 * 0.75;
   const charFs = Math.round(cellH * 0.52);
   ctx.font = `900 ${charFs}px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = statusColor;
   ctx.fillText('주', char0X2, topRowY);
   ctx.fillText('차', char1X2, topRowY);
 
@@ -217,6 +217,87 @@ export function drawSmallLandscapeD2(ctx, canvas, { parkingLot, arrowImage, dist
   for (let i = 0; i < Math.min(label.length, 2); i++) {
     ctx.fillText(label[i], labelXs2[i], botRowY);
   }
+}
+
+/* ─── 가로형 일방통행 렌더러 ─────────────────────────────────────────────────── */
+
+/**
+ * 시안1 – 체커보드 배경, "일방통행 / 진입주의" (금색 텍스트)
+ */
+export function drawLandscapeIlbangD1(ctx, canvas) {
+  const W = canvas.width;
+  const H = canvas.height;
+
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, W, H);
+
+  const cw = W / 4;
+  const ch = H / 2;
+  const fs = Math.round(ch * 0.56);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FDB813';
+  ctx.font = `900 ${fs}px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
+
+  ['일', '방', '통', '행'].forEach((char, i) => {
+    ctx.fillText(char, (i + 0.5) * cw, ch * 0.5);
+  });
+  ['진', '입', '주', '의'].forEach((char, i) => {
+    ctx.fillText(char, (i + 0.5) * cw, ch * 1.5);
+  });
+}
+
+/**
+ * 시안2 – 좌측 파란배경 + 흰화살표, 우측 "일방 / 통행" (흰색)
+ */
+export function drawLandscapeIlbangD2(ctx, canvas, { arrowImage }) {
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const halfW = W / 2;
+  const cellH = H / 2;
+
+  const edgePad = Math.round(H * 0.1);
+  const topRowY = edgePad + (cellH - edgePad) * 0.5;
+  const botRowY = H - edgePad - (cellH - edgePad) * 0.5;
+
+  // 좌측: 파란 배경
+  ctx.fillStyle = '#1763C4';
+  ctx.fillRect(0, 0, halfW, H);
+
+  // 흰색 화살표 (전체 높이 중앙)
+  if (arrowImage) {
+    const maxSize = Math.min(halfW, H) * 0.65;
+    const aspect = arrowImage.naturalWidth / arrowImage.naturalHeight;
+    let aw, ah;
+    if (aspect >= 1) {
+      aw = maxSize;
+      ah = maxSize / aspect;
+    } else {
+      ah = maxSize;
+      aw = maxSize * aspect;
+    }
+    ctx.drawImage(arrowImage, halfW / 2 - aw / 2, H / 2 - ah / 2, aw, ah);
+  }
+
+  // 우측: 체커보드 배경
+  drawCheckerboard(ctx, halfW, 0, halfW, H, 2, 2);
+
+  // "일방" / "통행"
+  const rInset = halfW * 0.12;
+  const rUsable = halfW - rInset * 2;
+  const char0X = halfW + rInset + rUsable * 0.25;
+  const char1X = halfW + rInset + rUsable * 0.75;
+  const charFs = Math.round(cellH * 0.52);
+  ctx.font = `900 ${charFs}px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('일', char0X, topRowY);
+  ctx.fillText('방', char1X, topRowY);
+  ctx.fillText('통', char0X, botRowY);
+  ctx.fillText('행', char1X, botRowY);
 }
 
 /* ─── 맵형 렌더러 ────────────────────────────────────────────────────────────── */

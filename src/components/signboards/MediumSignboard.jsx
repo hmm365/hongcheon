@@ -1,5 +1,5 @@
 import SignboardCanvas from './SignboardCanvas';
-import { MODE_OPTIONS, formatResolution, getSizeConfig, isModeSupported } from './config';
+import { MODE_OPTIONS, formatResolution, getAllowedVariants, getSizeConfig, isModeSupported } from './config';
 
 /** 맵형 디자인 시안 */
 const MAP_DESIGNS = [
@@ -21,7 +21,8 @@ export default function MediumSignboard({
   paused,
 }) {
   const sizeConfig = getSizeConfig('medium');
-  const variant = sizeConfig.variants.find((v) => v.key === variantKey) ?? sizeConfig.variants[0];
+  const allowedVariants = getAllowedVariants('medium', modeKey);
+  const variant = allowedVariants.find((v) => v.key === variantKey) ?? allowedVariants[0];
 
   const showMapDesigns = modeKey === 'map' && (variantKey === 'medium-1' || variantKey === 'medium-3');
 
@@ -73,7 +74,7 @@ export default function MediumSignboard({
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        {sizeConfig.variants.map((v) => (
+        {allowedVariants.map((v) => (
           <button
             key={v.key}
             type="button"
